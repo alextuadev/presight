@@ -1,17 +1,28 @@
 {
   "name": "presight-execise",
   "version": "1.0.0",
+  "private": true,
   "repository": "",
   "author": "",
   "license": "MIT",
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=24"
+  },
   "workspaces": [
     "client",
     "server"
   ],
   "scripts": {
-    "start": "lerna run start"
+    "dev": "concurrently -n client,server -c blue,green \"yarn workspace presight-client dev\" \"yarn workspace presight-server dev\"",
+    "build": "yarn workspace presight-server build && yarn workspace presight-client build",
+    "seed": "yarn workspace presight-server seed",
+    "start": "yarn workspace presight-server start",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "lerna": "~8.2.1"
+    "concurrently": "^9.1.0",
+    "prettier": "~3.5.3"
   }
 }
