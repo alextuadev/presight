@@ -1,43 +1,50 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useUserFilters } from "./hooks/useUserFilters";
+import { useUsersQuery } from "./hooks/useUsersQuery";
 import { ActiveFilters } from "./components/ActiveFilters";
 import { UserList } from "./components/UserList";
 import { ListEmpty, ListError, ListLoading } from "./components/ListStates";
-import { MOCK_USERS } from "./mock";
-
-type DemoState = "ready" | "loading" | "empty" | "error";
+import type { UserFilters } from "./types";
 
 export function UsersPage() {
-  const f = useUserFilters();
-  const [demo, setDemo] = useState<DemoState>("ready");
+  const { q, nationalities, hobbies, sort, order, clearAll } = useUserFilters();
 
-  const users = useMemo(() => {
-    const q = f.q.trim().toLowerCase();
-    return MOCK_USERS.filter((u) => {
-      if (q && !`${u.firstName} ${u.lastName}`.toLowerCase().includes(q))
-        return false;
-      if (f.nationalities.length && !f.nationalities.includes(u.nationality))
-        return false;
-      if (f.hobbies.length && !f.hobbies.every((h) => u.hobbies.includes(h)))
-        return false;
-      return true;
-    });
-  }, [f.q, f.nationalities, f.hobbies]);
+  const filters = useMemo<UserFilters>(
+    () => ({ q, nationalities, hobbies, sort, order }),
+    [q, nationalities, hobbies, sort, order],
+  );
 
-  const showEmpty = demo === "empty" || (demo === "ready" && users.length === 0);
+  const query = useUsersQuery(filters);
+
+  const items = useMemo(
+    () => query.data?.pages.flatMap((p) => p.items) ?? [],
+    [query.data],
+  );
+  const total = query.data?.pages[0]?.pageInfo.total ?? 0;
+
+  // When the filter/sort set changes, jump back to the top of the list.
+  const filterKey = JSON.stringify([q, nationalities, hobbies, sort, order]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [filterKey]);
 
   return (
     <div className="flex flex-col gap-4">
-      <ActiveFilters total={demo === "ready" ? users.length : 0} />
+      <ActiveFilters total={query.isSuccess ? total : 0} />
 
-      {demo === "loading" ? (
+      {query.isPending ? (
         <ListLoading />
-      ) : demo === "error" ? (
-        <ListError onRetry={() => setDemo("ready")} />
-      ) : showEmpty ? (
-        <ListEmpty onClear={f.clearAll} />
+      ) : query.isError ? (
+        <ListError onRetry={() => query.refetch()} />
+      ) : items.length === 0 ? (
+        <ListEmpty onClear={clearAll} />
       ) : (
-        <UserList users={users} />
+        <UserList
+          items={items}
+          hasNextPage={query.hasNextPage}
+          isFetchingNextPage={query.isFetchingNextPage}
+          fetchNextPage={query.fetchNextPage}
+        />
       )}
     </div>
   );
