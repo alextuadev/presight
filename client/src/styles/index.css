@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (toggled on <html> by the no-flash script + useTheme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ----------------------------------------------------------------------------
+   Semantic design tokens — warm "sand" neutrals with a single terracotta accent.
+   Light values on :root, dark overrides on .dark. Components consume these via
+   the Tailwind utilities generated in the `@theme inline` block below.
+---------------------------------------------------------------------------- */
+:root {
+  --background: oklch(0.985 0.004 85);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.965 0.006 80);
+  --foreground: oklch(0.24 0.012 70);
+  --muted: oklch(0.53 0.014 70);
+  --muted-2: oklch(0.68 0.012 72);
+  --border: oklch(0.9 0.006 75);
+  --input: oklch(0.93 0.006 75);
+  --ring: oklch(0.62 0.13 41);
+  --accent: oklch(0.62 0.142 41);
+  --accent-foreground: oklch(0.99 0.01 80);
+  --accent-soft: oklch(0.945 0.032 50);
+  --accent-soft-foreground: oklch(0.46 0.12 40);
+  --danger: oklch(0.57 0.16 26);
+}
+
+.dark {
+  --background: oklch(0.205 0.008 70);
+  --surface: oklch(0.245 0.01 72);
+  --surface-2: oklch(0.295 0.012 72);
+  --foreground: oklch(0.945 0.006 80);
+  --muted: oklch(0.72 0.013 76);
+  --muted-2: oklch(0.56 0.013 72);
+  --border: oklch(0.33 0.012 72);
+  --input: oklch(0.35 0.012 72);
+  --ring: oklch(0.72 0.13 47);
+  --accent: oklch(0.72 0.14 50);
+  --accent-foreground: oklch(0.2 0.02 60);
+  --accent-soft: oklch(0.33 0.04 46);
+  --accent-soft-foreground: oklch(0.86 0.08 58);
+  --danger: oklch(0.7 0.15 30);
+}
+
+@theme inline {
+  --font-sans:
+    "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-danger: var(--danger);
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: light dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Tame the native search input clear button so our own control is the one UI. */
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+}
