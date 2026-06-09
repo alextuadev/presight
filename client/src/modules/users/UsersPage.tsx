@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useUserFilters } from "./hooks/useUserFilters";
 import { useUsersQuery } from "./hooks/useUsersQuery";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ActiveFilters } from "./components/ActiveFilters";
 import { UserList } from "./components/UserList";
 import { ListEmpty, ListError, ListLoading } from "./components/ListStates";
@@ -9,9 +10,11 @@ import type { UserFilters } from "./types";
 export function UsersPage() {
   const { q, nationalities, hobbies, sort, order, clearAll } = useUserFilters();
 
+  // Debounce only the text input so typing doesn't fire a request per keystroke.
+  const debouncedQ = useDebouncedValue(q, 500);
   const filters = useMemo<UserFilters>(
-    () => ({ q, nationalities, hobbies, sort, order }),
-    [q, nationalities, hobbies, sort, order],
+    () => ({ q: debouncedQ, nationalities, hobbies, sort, order }),
+    [debouncedQ, nationalities, hobbies, sort, order],
   );
 
   const query = useUsersQuery(filters);
@@ -22,8 +25,8 @@ export function UsersPage() {
   );
   const total = query.data?.pages[0]?.pageInfo.total ?? 0;
 
-  // When the filter/sort set changes, jump back to the top of the list.
-  const filterKey = JSON.stringify([q, nationalities, hobbies, sort, order]);
+  // When the effective filter/sort set changes, jump back to the top of the list.
+  const filterKey = JSON.stringify([debouncedQ, nationalities, hobbies, sort, order]);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [filterKey]);

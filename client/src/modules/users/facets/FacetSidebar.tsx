@@ -1,11 +1,12 @@
+import { useMemo } from "react";
 import { useUserFilters } from "../hooks/useUserFilters";
-import { MOCK_FACETS } from "../mock";
+import { useFacetsQuery } from "../hooks/useFacetsQuery";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { FacetGroup } from "./FacetGroup";
 
-// Phase 1: facets come from mock data. Phase 7 wires this to `useFacetsQuery`,
-// so counts reflect the active text + filter state from the server.
 export function FacetSidebar() {
   const {
+    q,
     nationalities,
     hobbies,
     toggleNationality,
@@ -14,23 +15,33 @@ export function FacetSidebar() {
     clearHobbies,
   } = useUserFilters();
 
+  const debouncedQ = useDebouncedValue(q, 600);
+  const filter = useMemo(
+    () => ({ q: debouncedQ, nationalities, hobbies }),
+    [debouncedQ, nationalities, hobbies],
+  );
+
+  const { data, isPending, isError } = useFacetsQuery(filter);
+
   return (
     <div className="flex flex-col gap-4">
       <FacetGroup
         title="Nationalities"
-        facets={MOCK_FACETS.nationalities}
+        facets={data?.nationalities ?? []}
         selected={nationalities}
         onToggle={toggleNationality}
         onClear={clearNationalities}
-        emptyHint="No nationalities match."
+        loading={isPending}
+        emptyHint={isError ? "Couldn't load nationalities." : "No nationalities match."}
       />
       <FacetGroup
         title="Hobbies"
-        facets={MOCK_FACETS.hobbies}
+        facets={data?.hobbies ?? []}
         selected={hobbies}
         onToggle={toggleHobby}
         onClear={clearHobbies}
-        emptyHint="No hobbies match."
+        loading={isPending}
+        emptyHint={isError ? "Couldn't load hobbies." : "No hobbies match."}
       />
     </div>
   );

@@ -117,3 +117,99 @@ Please provide:
 - A `Dockerfile` and `docker-compose.yml`.
 - Instructions for setup, database seeding, and running locally.
 - Instructions for running with Docker Compose.
+
+---
+
+# People Directory — Setup & Run
+
+Full-stack user directory: a virtualized, infinitely-scrolling list with search,
+nationality (OR) and hobby (AND) filters, deterministic sorting, a facet sidebar
+whose top-20 counts reflect the active filters, and URL-synced state. **SQLite** is
+the source of truth; **Express** serves both the API and the built client.
+
+> Implementation notes & rationale per phase live in [`plan.md`](./plan.md) and
+> [`docs/`](./docs).
+
+## Tech stack
+
+- **Client:** React 19 + TypeScript + Vite, TailwindCSS 4, React Router,
+  `@tanstack/react-query` (infinite scroll) + `@tanstack/react-virtual` (virtualized list).
+- **Server:** Node 24 + Express 5 + TypeScript, `better-sqlite3` (synchronous).
+- **Monorepo:** Yarn workspaces (`client`, `server`).
+
+## Run with Docker (recommended)
+
+Requires Docker + Docker Compose. From the repo root:
+
+```bash
+docker compose up --build
+```
+
+Then open **http://localhost:3001**. On first run the database is seeded
+automatically (the image bakes a seeded SQLite template that is copied into a
+named volume if empty); the data persists across restarts.
+
+```bash
+# Custom host port and/or seed size:
+PORT=8080 SEED_COUNT=20000 docker compose up --build   # → http://localhost:8080
+
+docker compose down       # stop
+docker compose down -v    # stop and wipe the seeded DB volume
+```
+
+A single container serves the client and the `/api` on the same origin (no CORS).
+
+## Run locally (development)
+
+Requires **Node 24** (see `.nvmrc`) and Yarn (provided by Corepack).
+
+```bash
+nvm use            # Node 24
+corepack enable    # enables yarn 1.22.x
+yarn install
+
+yarn seed          # create & seed server/data/app.db (default 5000 users)
+yarn dev           # client (Vite :5173) + server (:3001) together
+```
+
+Open **http://localhost:5173**. In dev, Vite proxies `/api` → the server, so the
+client and API share an origin (no CORS).
+
+```bash
+SEED_COUNT=20000 yarn seed   # seed a different number of users
+yarn seed 1000               # ...or pass the count as an argument
+```
+
+## Configuration (environment variables)
+
+**Server** (defaults in `server/src/config/env.ts`):
+
+| Var          | Default                 | Purpose                                   |
+|--------------|-------------------------|-------------------------------------------|
+| `PORT`       | `3001`                  | API / server port                         |
+| `DB_PATH`    | `server/data/app.db`    | SQLite file location                      |
+| `SEED_COUNT` | `5000`                  | Users created by `yarn seed`              |
+| `NODE_ENV`   | `development`           | `production` enables static client serving |
+| `CLIENT_DIST`| `../client/dist`        | Built client to serve in prod             |
+
+**Client:** `VITE_API_URL` — leave **unset** to use the dev proxy / same-origin
+(recommended). Only set it to point the client at an API on a different origin.
+
+## Useful scripts (run from the repo root)
+
+| Command       | What it does                                            |
+|---------------|---------------------------------------------------------|
+| `yarn dev`    | Run client + server in watch mode                       |
+| `yarn build`  | Type-check & build both workspaces                      |
+| `yarn seed`   | Create/seed the SQLite database                         |
+| `yarn start`  | Run the built server (serves the built client + `/api`) |
+| `yarn format` | Prettier                                                |
+
+## API
+
+- `GET /api/users` — paginated list. Query: `q`, `nationality` (repeatable, OR),
+  `hobby` (repeatable, AND), `sort` (`first_name|last_name|age|nationality`),
+  `order` (`asc|desc`), `page`, `limit`. Returns `{ items, pageInfo }`.
+- `GET /api/facets` — `{ nationalities, hobbies }`, each top-20 `{ value, count }`
+  for the active filters.
+- `GET /health` — liveness check.

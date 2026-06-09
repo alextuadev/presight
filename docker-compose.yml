@@ -1,0 +1,21 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Number of users seeded into the image's template DB at build time.
+        SEED_COUNT: ${SEED_COUNT:-5000}
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_PATH: /data/app.db
+      CLIENT_DIST: /app/client/dist
+    volumes:
+      # Persists the SQLite DB across restarts; seeded on first run if empty.
+      - app-db:/data
+    restart: unless-stopped
+
+volumes:
+  app-db:

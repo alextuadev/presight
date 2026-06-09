@@ -1,5 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import express, { type Express } from "express";
-import { isProd } from "./config/env";
+import { env, isProd } from "./config/env";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFound } from "./middleware/notFound";
 import { facetsRouter } from "./modules/facets/facets.routes";
@@ -33,8 +35,18 @@ export function createApp(): Express {
 
   app.use("/api/users", usersRouter);
   app.use("/api/facets", facetsRouter);
+  app.use("/api", notFound); // unknown /api/* → JSON 404
 
-  app.use(notFound);
+  // Production: serve the built client from the same origin and fall back to
+  // index.html for client-side routes. Skipped in dev (Vite serves the client).
+  const indexHtml = path.join(env.clientDist, "index.html");
+  if (fs.existsSync(indexHtml)) {
+    app.use(express.static(env.clientDist));
+    app.get(/.*/, (_req, res) => res.sendFile(indexHtml)); // SPA fallback
+  } else {
+    app.use(notFound);
+  }
+
   app.use(errorHandler);
 
   return app;

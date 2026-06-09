@@ -1,0 +1,27 @@
+# Keep the build context small and the prod client build clean.
+**/node_modules
+**/dist
+
+# Never bake local env into the image: the prod client must build WITHOUT
+# VITE_API_URL so it calls the API at the same origin (relative /api).
+**/.env
+**/.env.*
+
+# Local databases / volumes
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+server/data
+
+# VCS, editors, docs, misc
+.git
+.gitignore
+.github
+.vscode
+.idea
+docs
+plan.md
+design-prompt.md
+*.log
+.DS_Store
