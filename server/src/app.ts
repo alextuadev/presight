@@ -12,10 +12,6 @@ export function createApp(): Express {
 
   app.use(express.json());
 
-  // Dev-only permissive CORS fallback. In normal use the client shares the
-  // server's origin (Vite proxy in dev, Express static in prod), so CORS isn't
-  // needed — this just lets you hit the API directly from another port while
-  // developing. Never enabled in production.
   if (!isProd) {
     app.use((req, res, next) => {
       res.header("Access-Control-Allow-Origin", "*");

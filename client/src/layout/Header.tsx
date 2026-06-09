@@ -3,7 +3,6 @@ import { useUserFilters } from "@/modules/users/hooks/useUserFilters";
 import { SearchInput } from "@/modules/users/components/SearchInput";
 import { SortControls } from "@/modules/users/components/SortControls";
 import { Button } from "@/components/ui/Button";
-import { useTheme } from "@/hooks/useTheme";
 
 export interface HeaderProps {
   onOpenFilters: () => void;
@@ -11,7 +10,6 @@ export interface HeaderProps {
 
 export function Header({ onOpenFilters }: HeaderProps) {
   const { activeFilterCount } = useUserFilters();
-  const { theme, toggle } = useTheme();
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
@@ -31,16 +29,6 @@ export function Header({ onOpenFilters }: HeaderProps) {
           <div className="hidden md:block">
             <SortControls />
           </div>
-
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={toggle}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            <ThemeIcon theme={theme} />
-          </Button>
 
           <Button
             variant="outline"
@@ -87,39 +75,5 @@ function Logo() {
         <path d="M17.5 19a5.5 5.5 0 0 0-2.2-4.4" />
       </svg>
     </span>
-  );
-}
-
-function ThemeIcon({ theme }: { theme: "light" | "dark" }) {
-  if (theme === "dark") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-4 w-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
   );
 }

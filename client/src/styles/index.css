@@ -1,12 +1,9 @@
 @import "tailwindcss";
 
-/* Class-based dark mode (toggled on <html> by the no-flash script + useTheme). */
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* ----------------------------------------------------------------------------
    Semantic design tokens — warm "sand" neutrals with a single terracotta accent.
-   Light values on :root, dark overrides on .dark. Components consume these via
-   the Tailwind utilities generated in the `@theme inline` block below.
+   Components consume these via the Tailwind utilities generated in the
+   `@theme inline` block below.
 ---------------------------------------------------------------------------- */
 :root {
   --background: oklch(0.985 0.004 85);
@@ -23,23 +20,6 @@
   --accent-soft: oklch(0.945 0.032 50);
   --accent-soft-foreground: oklch(0.46 0.12 40);
   --danger: oklch(0.57 0.16 26);
-}
-
-.dark {
-  --background: oklch(0.205 0.008 70);
-  --surface: oklch(0.245 0.01 72);
-  --surface-2: oklch(0.295 0.012 72);
-  --foreground: oklch(0.945 0.006 80);
-  --muted: oklch(0.72 0.013 76);
-  --muted-2: oklch(0.56 0.013 72);
-  --border: oklch(0.33 0.012 72);
-  --input: oklch(0.35 0.012 72);
-  --ring: oklch(0.72 0.13 47);
-  --accent: oklch(0.72 0.14 50);
-  --accent-foreground: oklch(0.2 0.02 60);
-  --accent-soft: oklch(0.33 0.04 46);
-  --accent-soft-foreground: oklch(0.86 0.08 58);
-  --danger: oklch(0.7 0.15 30);
 }
 
 @theme inline {
@@ -74,7 +54,7 @@
   }
 
   html {
-    color-scheme: light dark;
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
